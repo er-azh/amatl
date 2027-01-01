@@ -132,7 +132,10 @@ pub fn draw(
         // it is only pass-through lines (pass 2).
         let mut traced = std::mem::take(&mut r.canvas.px);
         if !textures.is_empty() || has_direct(sc) {
-            let (all, direct) = (pass(Pass::All, false), pass(Pass::Direct, false));
+            // Exclude shading (highlighters, shader) from the covering passes: a highlighter
+            // blends with the ink under it, so it must not erase traced strokes from the
+            // vector groups. Keeping them lets the traced ink draw over the highlighter.
+            let (all, direct) = (pass(Pass::All, true), pass(Pass::Direct, true));
             for ((t, &a), &d) in traced.iter_mut().zip(&all).zip(&direct) {
                 if *t != 0 && *t != a {
                     *t = if a == d { 0 } else { a };
